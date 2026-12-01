@@ -321,8 +321,8 @@
           <h3>Корзина</h3>
           <div class="presets" id="presets"></div>
           <div class="row" style="margin-top: 10px">
-            <button type="button" class="btn primary" data-start="cart">Открыть корзину</button>
-            <button type="button" class="btn" data-start="order">Сразу к оформлению</button>
+            <button type="button" class="btn primary" data-start="order">Открыть оформление</button>
+            <button type="button" class="btn" data-start="cart">Открыть корзину</button>
           </div>
           <p class="hint">Корзина очищается и заполняется заново. Вход в аккаунт и данные формы не сбрасываются.</p>
         </section>
@@ -377,7 +377,8 @@
         var DESKTOP_FALLBACK = 1440;
 
         var PRESETS = [
-          { id: 'bags', title: 'Две сумки', note: 'Dior + Fendi, 116 000 ₽ — базовый сценарий' },
+          { id: 'single', title: 'Один товар', note: 'Louis Vuitton, 86 000 ₽ — основной сценарий mobile' },
+          { id: 'bags', title: 'Две сумки', note: 'Dior + Fendi, 116 000 ₽' },
           { id: 'promo', title: 'Сумка + обувь', note: 'PROTO10 даст скидку только на сумку' },
           { id: 'discount', title: 'Лот со скидкой', note: 'Chanel WOC: обычный промокод не действует' },
           { id: 'expensive', title: 'Лот за 5 000 000 ₽', note: 'Лимиты способов оплаты, потолок скидки (CAP10)' },
@@ -523,7 +524,7 @@
         }, 400);
 
         // ---------- сценарии ----------
-        var preset = store.get(PRESET_KEY) || 'bags';
+        var preset = store.get(PRESET_KEY) || 'single';
         function renderPresets() {
           $('presets').innerHTML = PRESETS.map(function (p) {
             return (
@@ -593,7 +594,7 @@
           if (keep.p) store.set(PRESET_KEY, keep.p);
           renderPay();
           closePanel();
-          load('proto/preset/?cart=' + encodeURIComponent(preset) + '&to=cart');
+          load('proto/preset/?cart=' + encodeURIComponent(preset) + '&to=order');
           toast('Данные прототипа сброшены');
         });
 
@@ -666,8 +667,8 @@
           hasCart = !!(db && db.cartProductIds && db.cartProductIds.length) || !!(guest && guest.length);
         } catch (e) {}
         if (initial) load(initial);
-        else if (store.get(PRESET_KEY) || hasCart) load('cart/');
-        else load('proto/preset/?cart=bags&to=cart'); // первый визит: базовая корзина, чтобы сразу можно было пройти флоу
+        else if (hasCart) load('order/');
+        else load('proto/preset/?cart=' + encodeURIComponent(preset) + '&to=order'); // точка входа: оформление с одним товаром
       })();
     </script>
   </body>
