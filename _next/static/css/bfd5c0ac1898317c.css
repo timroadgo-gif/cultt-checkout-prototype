@@ -1,0 +1,1 @@
+.tc-base-image{display:flex;position:relative}.tc-base-image--contain{width:100%;height:100%}.tc-base-image__img{width:100%!important;position:relative!important;height:unset!important}.tc-base-image--cover .tc-base-image__img{object-fit:cover}.tc-base-image--contain .tc-base-image__img{max-width:100%;max-height:100%;object-fit:contain}
