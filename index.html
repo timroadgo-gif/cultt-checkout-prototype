@@ -93,6 +93,19 @@
       .spacer {
         flex: 1;
       }
+      .btn[hidden] {
+        display: none;
+      }
+      .key input {
+        flex: 1;
+        min-width: 0;
+        height: 36px;
+        padding: 0 10px;
+        border: 1px solid #d9d9d9;
+        border-radius: 8px;
+        font: inherit;
+        font-size: 13px;
+      }
       .seg {
         display: inline-flex;
         background: var(--chip);
@@ -343,10 +356,32 @@
             Вход: <code>designer@example.test</code>, любой пароль (другой e-mail — регистрация).<br />
             Промокоды: <code>PROTO10</code> <code>FIRST15</code> <code>BIG20</code> <code>SUPER10</code>
             <code>USED</code> — действуют только на сумки.<br />
-            Города с подсказками: Москва, Санкт-Петербург, Казань, Екатеринбург, Сочи…, Минск, Алматы, Ереван…
+            Адрес — реальные подсказки (любой адрес в России и СНГ). Пункты выдачи СДЭК — вымышленные.
           </p>
           <p class="hint">
             Заказы, оплата и аккаунты — только в этом браузере (localStorage). На сервер ничего не уходит.
+          </p>
+        </section>
+        <section>
+          <h3>Подсказки адреса</h3>
+          <p class="hint" style="margin-top: 0" id="geoStatus">
+            Сейчас: Photon (OpenStreetMap) — бесплатно, без ключа.
+          </p>
+          <form class="row key" id="dadataForm" autocomplete="off">
+            <input
+              type="password"
+              id="dadataKey"
+              placeholder="API-ключ DaData (необязательно)"
+              aria-label="API-ключ DaData"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="submit" class="btn">Сохранить</button>
+            <button type="button" class="btn" id="dadataClear" hidden>Убрать</button>
+          </form>
+          <p class="hint">
+            С ключом подсказки идут из DaData. Ключ хранится только в этом браузере и отправляется только в DaData; в
+            код и репозиторий не попадает.
           </p>
         </section>
         <section>
@@ -577,8 +612,37 @@
           toast(b.dataset.pay === 'fail' ? 'Следующая оплата не пройдёт' : 'Следующая оплата пройдёт успешно');
         });
 
+        var DADATA_KEY = 'prototype:dadata-token:v1';
+        function renderGeo() {
+          var has = !!store.get(DADATA_KEY);
+          $('geoStatus').textContent = has
+            ? 'Сейчас: DaData (ваш ключ, бесплатный тариф — 10 000 запросов в сутки).'
+            : 'Сейчас: Photon (OpenStreetMap) — бесплатно, без ключа.';
+          $('dadataClear').hidden = !has;
+          $('dadataKey').value = '';
+          $('dadataKey').placeholder = has ? 'Ключ DaData сохранён' : 'API-ключ DaData (необязательно)';
+        }
+        renderGeo();
+        $('dadataForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var value = $('dadataKey').value.trim();
+          if (!value) return;
+          store.set(DADATA_KEY, value);
+          renderGeo();
+          toast('Подсказки адреса: DaData');
+          load(framePath() || 'order/');
+        });
+        $('dadataClear').addEventListener('click', function () {
+          try {
+            localStorage.removeItem(DADATA_KEY);
+          } catch (e) {}
+          renderGeo();
+          toast('Подсказки адреса: Photon');
+          load(framePath() || 'order/');
+        });
+
         $('reset').addEventListener('click', function () {
-          var keep = { v: store.get(VIEW_KEY), p: store.get(PRESET_KEY) };
+          var keep = { v: store.get(VIEW_KEY), p: store.get(PRESET_KEY), k: store.get(DADATA_KEY) };
           try {
             localStorage.clear();
             sessionStorage.clear();
@@ -592,6 +656,7 @@
           });
           if (keep.v) store.set(VIEW_KEY, keep.v);
           if (keep.p) store.set(PRESET_KEY, keep.p);
+          if (keep.k) store.set(DADATA_KEY, keep.k);
           renderPay();
           closePanel();
           load('proto/preset/?cart=' + encodeURIComponent(preset) + '&to=order');
